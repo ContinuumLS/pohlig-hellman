@@ -6,7 +6,6 @@ import java.util.ArrayList;
 /* TO-DO:
 ** rewrite modInverse
 ** rewrite modPow
-** rewrite gcd (Euclid Alg)
 **
 ** Might Be Cool:
 ** write a program to try and fail to crack it - "Describe how Eve can try to break the system through all possible attacks." might best be documented through implementing attacks
@@ -133,9 +132,7 @@ public class PohligHellman {
             a = y;
             b = x;
         }
-
         return grcd(a, b).equals(BigInteger.ONE);
-        // return this.gcd(x, y).equals(BigInteger.ONE);
     }
 
     // Observers
@@ -155,6 +152,16 @@ public class PohligHellman {
     }
 
     // Util
+
+    private BigInteger moduloInverse(BigInteger text, BigInteger key){
+        // we also need prime
+        return BigInteger.ZERO;
+    }
+
+    private BigInteger moduloPower(BigInteger text, BigInteger key){
+        // we also need prime
+        return BigInteger.ZERO;
+    }
 
     private BigInteger grcd(BigInteger a, BigInteger b) {
         return !b.equals(BigInteger.ZERO)
