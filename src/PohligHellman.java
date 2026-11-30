@@ -1,6 +1,7 @@
 import java.math.*;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
 
 /* TO-DO:
 ** rewrite modInverse
@@ -8,7 +9,6 @@ import java.util.ArrayList;
 ** rewrite gcd (Euclid Alg)
 **
 ** Might Be Cool:
-** potentially write functions to convert string messages of length>1 char to and from integer form?
 ** write a program to try and fail to crack it - "Describe how Eve can try to break the system through all possible attacks." might best be documented through implementing attacks
 */
 public class PohligHellman {
@@ -23,7 +23,6 @@ public class PohligHellman {
      * 5. Solve for all x using CRT
      */
 
-    private int intMess;
     private BigInteger prime;
     private BigInteger message;
 
@@ -31,28 +30,24 @@ public class PohligHellman {
 
     public PohligHellman() {
         SecureRandom rand = new SecureRandom();
-        intMess = rand.nextInt(1, 50);
-        message = BigInteger.valueOf(intMess);
+        message = BigInteger.valueOf(rand.nextInt(1, 50));
         prime = generatePrime();
     }
 
     public PohligHellman(int m) {
-        intMess = m;
         message = BigInteger.valueOf(m);
         prime = generatePrime();
     }
 
-    /*public PohligHellman(String m){
-        //mess = tostring(m);
-        // BigInteger message  = BigInteger.valueOf(m);
+    public PohligHellman(String m){
         prime = generatePrime();
-    }*/
+        byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
+        message = new BigInteger(1, ascii);
+    }
 
     // Mutators
 
     public static BigInteger generatePrime() {
-        SecureRandom rand = new SecureRandom();
-        //BigInteger prime = BigInteger.probablePrime(1024, rand);
         BigInteger prime = generateBigPrimeInt(308);
         return prime;
     }
@@ -104,7 +99,6 @@ public class PohligHellman {
         return bigNum;
     }
 
-    // NOT WORKING
     public static BigInteger generateBigPrimeInt(int bigIntLength) {
         BigInteger bigPrime = BigInteger.ZERO;
         BigInteger candidate = BigInteger.ZERO;
@@ -146,16 +140,18 @@ public class PohligHellman {
 
     // Observers
 
-    public int getIntMessage() {
-        return intMess;
-    }
-
     public BigInteger getMessage() {
         return message;
     }
 
     public BigInteger getPrime() {
         return prime;
+    }
+
+    public String decToString(BigInteger decMess){
+        byte[] bytes = decMess.toByteArray();
+        String og = new String(bytes, StandardCharsets.US_ASCII);
+        return og;
     }
 
     // Util
