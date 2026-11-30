@@ -6,7 +6,7 @@ public class Main {
     }
 
     public static void run() {
-        PohligHellman ph = new PohligHellman("eight days a week");
+        PohligHellman ph = new PohligHellman();
 
         BigInteger message = ph.getMessage();
         System.out.println("Your initial message is " + message);
@@ -20,8 +20,7 @@ public class Main {
 
         BigInteger decMessage = ph.decrpyt(ciphText, deKey);
 
-        int decIntMessage = decMessage.intValue();
-        System.out.println("\nDecrypted message as # is " + decIntMessage + "!");
+        System.out.println("\nDecrypted message as # is " + decMessage + "!");
 
         String decStringMessage = ph.decToString(decMessage);
         System.out.println("\nDecrypted message as String is " + decStringMessage + "!");

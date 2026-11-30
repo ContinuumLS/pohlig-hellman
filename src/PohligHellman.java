@@ -1,7 +1,7 @@
 import java.math.*;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
-import java.nio.charset.StandardCharsets;
 
 /* TO-DO:
 ** rewrite modInverse
@@ -134,7 +134,7 @@ public class PohligHellman {
             b = x;
         }
 
-        return (a.gcd(b)).equals(BigInteger.ONE);
+        return grcd(a, b).equals(BigInteger.ONE);
         // return this.gcd(x, y).equals(BigInteger.ONE);
     }
 
@@ -156,9 +156,9 @@ public class PohligHellman {
 
     // Util
 
-    private BigInteger gcd(BigInteger a, BigInteger b) {
+    private BigInteger grcd(BigInteger a, BigInteger b) {
         return !b.equals(BigInteger.ZERO)
-            ? this.gcd(b, a.mod(b))
+            ? this.grcd(b, a.mod(b))
             : a;
     }
 
