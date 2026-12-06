@@ -3,10 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 
-/* TO-DO:
-** rewrite modInverse
-** rewrite modPow
-**
+/*
 ** Might Be Cool:
 ** write a program to try and fail to crack it - "Describe how Eve can try to break the system through all possible attacks." might best be documented through implementing attacks
 */
@@ -65,25 +62,20 @@ public class PohligHellman {
         return enKey;
     }
 
-    // REWRITE OUR OWN VERSION - rewrite modInverse
     public BigInteger generateDeKey(BigInteger enKey) {
         // deKey = n st e * d = 1 % prime
 
         BigInteger deKey;
-        deKey = enKey.modInverse(prime.subtract(BigInteger.ONE));
+        deKey = modulusInverse(enKey, prime.subtract(BigInteger.ONE));
         return deKey;
     }
 
-    // REWRITE OUR OWN VERSION - rewrite modPow
     public BigInteger encrypt(BigInteger message, BigInteger enKey) {
-        BigInteger ciphText = message.modPow(enKey, prime); // REPLACE w/ message.mod(enKey)
-        return ciphText;
+        return modulusPower(message, enKey, prime);
     }
 
-    // REWRITE OUR OWN VERSION - rewrite modPow
     public BigInteger decrpyt(BigInteger cipherText, BigInteger deKey) {
-        BigInteger decMessage = cipherText.modPow(deKey, prime);
-        return decMessage;
+        return modulusPower(cipherText, deKey, prime);
     }
 
     public static BigInteger generateBigInteger(int bigIntLength) {
@@ -117,7 +109,6 @@ public class PohligHellman {
         return bigPrime;
     }
 
-    // REWRITE OUR OWN VERSION - rewrite gcd
     public boolean isRelativelyPrime(BigInteger x, BigInteger y) {
         // Euclidean Algorithm
         // We want to make this a safe prime probably
@@ -153,14 +144,48 @@ public class PohligHellman {
 
     // Util
 
-    private BigInteger moduloInverse(BigInteger text, BigInteger key){
-        // we also need prime
-        return BigInteger.ZERO;
+    private BigInteger modulusInverse(BigInteger value, BigInteger modulus){
+        BigInteger prevRem = modulus;
+        BigInteger rem = value;
+        BigInteger prevCoeff = BigInteger.ZERO;
+        BigInteger coeff = BigInteger.ONE;
+        BigInteger quot = BigInteger.ZERO;
+
+        while(rem.compareTo(BigInteger.ZERO)!=0){
+            quot = prevRem.divide(rem);
+             BigInteger nextPrevRem = rem;
+            BigInteger nextRem = prevRem.subtract(quot.multiply(rem));
+
+            BigInteger nextPrevCoeff = coeff;
+            BigInteger nextCoeff = prevCoeff.subtract(quot.multiply(coeff));
+
+            prevRem = nextPrevRem;
+            rem = nextRem;
+            prevCoeff = nextPrevCoeff;
+            coeff = nextCoeff;
+        }
+
+        if (!prevRem.equals(BigInteger.ONE)){ // Throws error if there's no inverse
+            throw new ArithmeticException("value and modulus have no inverse");
+        }
+
+        return prevCoeff.mod(modulus);
     }
 
-    private BigInteger moduloPower(BigInteger text, BigInteger key){
-        // we also need prime
-        return BigInteger.ZERO;
+    private BigInteger modulusPower(BigInteger base, BigInteger exponent, BigInteger modulus){
+
+        BigInteger result = BigInteger.ONE;
+        base = base.mod(modulus);
+
+        while(exponent.compareTo(BigInteger.ZERO)>0){
+            if((exponent.mod(BigInteger.TWO)).compareTo(BigInteger.ONE)==0){
+                result = ((result.multiply(base)).mod(modulus));
+            }
+            base = (base.multiply(base)).mod(modulus);
+            exponent = exponent.divide(BigInteger.TWO);
+        }
+
+        return result;
     }
 
     private BigInteger grcd(BigInteger a, BigInteger b) {
@@ -169,6 +194,8 @@ public class PohligHellman {
             : a;
     }
 
+
+// Discrete Log Algorithm stuff
     private BigInteger order(BigInteger a, BigInteger n) {
         // Basic Assertion: gcd(a,n) != 1 => a,n are not coprime
         if (!this.isRelativelyPrime(a, n)) {

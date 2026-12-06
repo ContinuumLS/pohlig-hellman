@@ -6,7 +6,7 @@ public class Main {
     }
 
     public static void run() {
-        PohligHellman ph = new PohligHellman();
+        PohligHellman ph = new PohligHellman("eight days a week");
 
         BigInteger message = ph.getMessage();
         System.out.println("Your initial message is " + message);
