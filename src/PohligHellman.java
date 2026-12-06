@@ -5,18 +5,31 @@ import java.util.ArrayList;
 
 /*
 ** Might Be Cool:
-** write a program to try and fail to crack it - "Describe how Eve can try to break the system through all possible attacks." might best be documented through implementing attacks
+** write a program to try and fail to crack it - "Describe how Eve can try to
+** break the system through all possible attacks." might best be documented
+** through implementing attacks
 */
 public class PohligHellman {
-    /* Basic Steps:
-     * 1. Given g^x = h (mod p)
-     * 2. Calculate n = order(g)
-     * 3. Factor R = prime factorization of n
-     * 4. For each prime factor r in R:
-     *   a. Calculate g^(n/(r^e)) and h^(n/(r^e))
-     *   b. Solve (g^(n/(r^e)))^x = h^(n/(r^e))
-     *   c. Solution is x (mod r^e)
-     * 5. Solve for all x using CRT
+    /* Basic Idea:
+     * 1. Alice and Bob agree on a prime p as a public modulus.
+     * 2. Bob chooses a public encryption exponent e and a private decryption
+     *    exponent d such that both satisfy
+     *        ed = 1 (mod p-1)
+     *    NOTICE: d is the modular inverse of e (mod p-1).
+     * 3. Alice has a plain message M she wants to send to Bob, encrypted as
+     *        C = M^e (mod p)
+     * 4. Bob receives C and calculates
+     *        M' = C^d (mod p)
+     *           = (M^e)^d (mod p)
+     *           = M^ed (mod p)
+     * 5. Since d was chosen such that ed = 1 (mod p-1) => there exists an
+     *    integer k such that
+     *        ed = 1 + k(p-1)
+     * 6. Substituting for ed, Bob calculates
+     *        M' = M^(1 + k(p-1)) (mod p)
+     *           = M(M^(p-1))^k (mod p)
+     *           = M(1)^k (mod p) [by FLT]
+     *           = M (mod p)
      */
 
     private BigInteger prime;
@@ -194,8 +207,8 @@ public class PohligHellman {
             : a;
     }
 
-
-// Discrete Log Algorithm stuff
+    // JC: Below are for the Pohlig-Hellman discrete log algorithm, not the
+    // cipher. Could be potentially useful in demonstrating an attack?
     private BigInteger order(BigInteger a, BigInteger n) {
         // Basic Assertion: gcd(a,n) != 1 => a,n are not coprime
         if (!this.isRelativelyPrime(a, n)) {
