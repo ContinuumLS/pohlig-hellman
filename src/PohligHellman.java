@@ -1,7 +1,6 @@
 import java.math.*;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.util.ArrayList;
 
 /*
 ** Might Be Cool:
@@ -37,44 +36,54 @@ public class PohligHellman {
 
     // Constructors
 
+    // If no message is provided, generates a random message between 1 and 50
     public PohligHellman() {
         SecureRandom rand = new SecureRandom();
         message = BigInteger.valueOf(rand.nextInt(1, 50));
         prime = generatePrime();
     }
 
+    // Creates message if message is provided as an integer
     public PohligHellman(int m) {
         message = BigInteger.valueOf(m);
         prime = generatePrime();
     }
 
+    /*  Creates message if messsage is provided as string, 
+    converting to ascii, then big integer for handling */
     public PohligHellman(String m){
         prime = generatePrime();
         byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
         message = new BigInteger(1, ascii);
     }
 
-    // Mutators
+    // mutators
+        
 
+    // mutators but not mutators so change this
+
+    // Generates a big number (308 digits long) that is probably prime
     public static BigInteger generatePrime() {
         BigInteger prime = generateBigPrimeInt(308);
         return prime;
     }
 
+    // Generates the Encryption Key
     public BigInteger generateEnKey() {
-        // enKey = n st gcd(enKey, prime-1) = 1
+        // Encryption key must equal n such that gcd(encryptionKey, prime-1) = 1
 
         BigInteger enKey;
         BigInteger candidate = generateBigInteger(100);
 
-        while (!isRelativelyPrime(prime.subtract(BigInteger.ONE), candidate)) {
-            candidate = generateBigInteger(100);
+        while (!isRelativelyPrime(prime.subtract(BigInteger.ONE), candidate)) { // generates a candidate until is is
+            candidate = generateBigInteger(100);                  // coprime with the prime-1
         }
 
-        enKey = candidate;
+        enKey = candidate; // since loop is escaped, candidate is valid and returned as the enKey
         return enKey;
     }
 
+    // Generates the Dectryption Key
     public BigInteger generateDeKey(BigInteger enKey) {
         // deKey = n st e * d = 1 % prime
 
@@ -83,14 +92,18 @@ public class PohligHellman {
         return deKey;
     }
 
+    // Encrypts the message by raising it to the power of the enKey mod p
     public BigInteger encrypt(BigInteger message, BigInteger enKey) {
         return modulusPower(message, enKey, prime);
     }
 
-    public BigInteger decrpyt(BigInteger cipherText, BigInteger deKey) {
+    // Decrypts the encrypted message by raising it to the power of the deKey mod p
+    public BigInteger decrypt(BigInteger cipherText, BigInteger deKey) {
         return modulusPower(cipherText, deKey, prime);
     }
 
+    /* Generates a random BigInteger of length bigIntLength
+    digits that is odd and could be prime */
     public static BigInteger generateBigInteger(int bigIntLength) {
         SecureRandom rand = new SecureRandom();
         BigInteger bigNum = BigInteger.valueOf(rand.nextInt(1, 9));
@@ -123,7 +136,6 @@ public class PohligHellman {
     }
 
     public boolean isRelativelyPrime(BigInteger x, BigInteger y) {
-        // Euclidean Algorithm
         // We want to make this a safe prime probably
         BigInteger a;
         BigInteger b;
@@ -205,67 +217,5 @@ public class PohligHellman {
         return !b.equals(BigInteger.ZERO)
             ? this.grcd(b, a.mod(b))
             : a;
-    }
-
-    // JC: Below are for the Pohlig-Hellman discrete log algorithm, not the
-    // cipher. Could be potentially useful in demonstrating an attack?
-    private BigInteger order(BigInteger a, BigInteger n) {
-        // Basic Assertion: gcd(a,n) != 1 => a,n are not coprime
-        if (!this.isRelativelyPrime(a, n)) {
-            throw new ArithmeticException("a and n must be coprime (1)");
-        }
-
-        BigInteger res = BigInteger.ONE;
-        BigInteger k = BigInteger.ONE;
-
-        while (k.compareTo(n) < 0) { // k < n
-            res = res.multiply(a).mod(n);
-            if (res.equals(BigInteger.ONE)) {
-                return k;
-            }
-            k = k.add(BigInteger.ONE);
-        }
-
-        throw new ArithmeticException("a and n must be coprime (2)");
-    }
-
-    /**
-     * Returns a 2D array consisting of the prime factorization of n.
-     *
-     * Each element in the array is of the convention [prime, exponent]
-     * @param n the BigInteger to factor
-     * @return an array of prime-exponent pairs that make up n's prime
-     *         factorization
-     */
-    private int[][] factorize(BigInteger n) {
-        ArrayList<Integer[]> factors = new ArrayList<>();
-        while (n.mod(BigInteger.TWO).equals(BigInteger.ZERO)) {
-            if (factors.isEmpty()) {
-                factors.add(new Integer[]{2, 1});
-            } else {
-                factors.getLast()[1]++;
-            }
-            n = n.divide(BigInteger.TWO);
-        }
-
-        // JC: Fingers crossed that this doesn't crash. BigInteger objects are
-        // a memory cost. Would like to avoid polluting memory with them if
-        // possible.
-        for (int i = 3; i * i <= n.intValueExact(); i += 2) {
-            while (n.mod(new BigInteger(""+i)).equals(BigInteger.ZERO)) {
-                if (factors.getLast()[0] != i) {
-                    factors.add(new Integer[]{i, 1});
-                } else {
-                    factors.getLast()[1]++;
-                }
-                n = n.divide(new BigInteger(""+i));
-            }
-        }
-
-        if (n.compareTo(BigInteger.TWO) > 0) {
-            factors.add(new Integer[]{n.intValueExact(), 1});
-        }
-
-        return (int[][]) factors.toArray();
     }
 }
