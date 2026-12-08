@@ -40,19 +40,52 @@ public class PohligHellman {
     public PohligHellman() {
         SecureRandom rand = new SecureRandom();
         message = BigInteger.valueOf(rand.nextInt(1, 50));
-        prime = generatePrime();
+        prime = generateSafePrime();
     }
 
     public PohligHellman(int m) {
         message = BigInteger.valueOf(m);
-        prime = generatePrime();
+        prime = generateSafePrime();
     }
 
     public PohligHellman(String m){
-        prime = generatePrime();
         byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
         message = new BigInteger(1, ascii);
+        prime = generateSafePrime();
     }
+
+    public PohligHellman(boolean isSafe) {
+        SecureRandom rand = new SecureRandom();
+        message = BigInteger.valueOf(rand.nextInt(1, 50));
+        if(isSafe == true){
+            prime = generateSafePrime();
+        }
+        else{
+            prime = generatePrime();
+        }
+    }
+
+    public PohligHellman(int m, boolean isSafe) {
+        message = BigInteger.valueOf(m);
+        if(isSafe == true){
+            prime = generateSafePrime();
+        }
+        else{
+            prime = generatePrime();
+        }
+    }
+
+    public PohligHellman(String m, boolean isSafe){
+        byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
+        message = new BigInteger(1, ascii);
+        if(isSafe == true){
+            prime = generateSafePrime();
+        }
+        else{
+            prime = generatePrime();
+        }
+    }
+
 
     // Mutators
 
@@ -61,14 +94,19 @@ public class PohligHellman {
         return prime;
     }
 
+    public static BigInteger generateSafePrime() {
+        BigInteger prime = generateBigPrimeInt(154);
+        return prime;
+    }
+
     public BigInteger generateEnKey() {
         // enKey = n st gcd(enKey, prime-1) = 1
 
         BigInteger enKey;
-        BigInteger candidate = generateBigInteger(100);
+        BigInteger candidate = generateBigOddInteger(100);
 
         while (!isRelativelyPrime(prime.subtract(BigInteger.ONE), candidate)) {
-            candidate = generateBigInteger(100);
+            candidate = generateBigOddInteger(100);
         }
 
         enKey = candidate;
@@ -91,7 +129,7 @@ public class PohligHellman {
         return modulusPower(cipherText, deKey, prime);
     }
 
-    public static BigInteger generateBigInteger(int bigIntLength) {
+    public static BigInteger generateBigOddInteger(int bigIntLength) {
         SecureRandom rand = new SecureRandom();
         BigInteger bigNum = BigInteger.valueOf(rand.nextInt(1, 9));
         for (int i = 0; i < bigIntLength; i++) {
@@ -110,7 +148,7 @@ public class PohligHellman {
         boolean testResult;
 
         while (probPrime != true) {
-            candidate = generateBigInteger(bigIntLength);
+            candidate = generateBigOddInteger(bigIntLength);
             PrimalityTest pt = new PrimalityTest(candidate);
             testResult = pt.test(10);
             if (testResult == true) {
@@ -120,6 +158,34 @@ public class PohligHellman {
         }
 
         return bigPrime;
+    }
+
+    public static BigInteger generateBigSafePrimeInt(int bigIntLength) {
+        BigInteger bigSafePrime = BigInteger.ZERO;
+        BigInteger candidate = BigInteger.ZERO;
+        BigInteger bigCandidate = BigInteger.ZERO;
+        boolean probSafePrime = false;
+        boolean testResult = false;
+        boolean safeTestResult = false;
+
+        while (probSafePrime != true) {
+            probSafePrime = false;
+            testResult = false;
+            safeTestResult = false;
+            candidate = generateBigOddInteger(bigIntLength);
+            PrimalityTest pt = new PrimalityTest(candidate);
+            testResult = pt.test(10);
+            if (testResult == true) {
+                bigCandidate = (candidate.multiply(BigInteger.TWO)).add(BigInteger.ONE);
+                PrimalityTest bpt = new PrimalityTest(bigCandidate);
+                safeTestResult = bpt.test(10);
+                if (safeTestResult == true) {
+                    bigSafePrime = bigCandidate;
+                    probSafePrime = true;
+                }
+            }
+        }
+        return bigSafePrime;
     }
 
     public boolean isRelativelyPrime(BigInteger x, BigInteger y) {
