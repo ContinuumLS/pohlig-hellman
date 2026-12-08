@@ -2,12 +2,6 @@ import java.math.*;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
-/*
-** Might Be Cool:
-** write a program to try and fail to crack it - "Describe how Eve can try to
-** break the system through all possible attacks." might best be documented
-** through implementing attacks
-*/
 public class PohligHellman {
     /* Basic Idea:
      * 1. Alice and Bob agree on a prime p as a public modulus.
@@ -37,26 +31,31 @@ public class PohligHellman {
     // Constructors
 
     // If no message is provided, generates a random message between 1 and 50
+    // assumes safe prime
     public PohligHellman() {
         SecureRandom rand = new SecureRandom();
-        message = BigInteger.valueOf(rand.nextInt(1, 50));
+        message = BigInteger.valueOf(rand.nextInt(1, 1000));
         prime = generateSafePrime();
     }
 
     // Creates message if message is provided as an integer
+    // assumes safe prime
     public PohligHellman(int m) {
         message = BigInteger.valueOf(m);
         prime = generateSafePrime();
     }
 
     /*  Creates message if messsage is provided as string, 
-    converting to ascii, then big integer for handling */
+    converting to ascii, then big integer for handling 
+    ** assumes safe prime                               */
     public PohligHellman(String m){
         byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
         message = new BigInteger(1, ascii);
         prime = generateSafePrime();
     }
 
+    // If no message is provided, generates a random message between 1 and 50
+    // decides safe prime based on input
     public PohligHellman(boolean isSafe) {
         SecureRandom rand = new SecureRandom();
         message = BigInteger.valueOf(rand.nextInt(1, 50));
@@ -68,16 +67,21 @@ public class PohligHellman {
         }
     }
 
+    // Creates message if message is provided as an integer
+    // decides safe prime based on input (currently generates small prime for DLA **NOT SAFE**)
     public PohligHellman(int m, boolean isSafe) {
         message = BigInteger.valueOf(m);
         if(isSafe == true){
             prime = generateSafePrime();
         }
         else{
-            prime = generatePrime();
+            prime = generatePrime(10);
         }
     }
 
+    /*  Creates message if messsage is provided as string, 
+    converting to ascii, then big integer for handling 
+    ** decides safe prime based on input                */
     public PohligHellman(String m, boolean isSafe){
         byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
         message = new BigInteger(1, ascii);
@@ -89,9 +93,7 @@ public class PohligHellman {
         }
     }
 
-
     // mutators
-        
 
     // mutators but not mutators so change this
 
@@ -101,6 +103,13 @@ public class PohligHellman {
         return prime;
     }
 
+    // Generates a number of specified length in digits that is probably prime (for demonstration, **NOT SAFE**)
+    public static BigInteger generatePrime(int length) {
+        BigInteger prime = generateBigPrimeInt(length);
+        return prime;
+    }
+
+    // Generates a big number (308 digits long) that is probably a safe prime (2n+1)=p where n is prime
     public static BigInteger generateSafePrime() {
         BigInteger prime = generateBigPrimeInt(154);
         return prime;
