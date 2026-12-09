@@ -30,7 +30,7 @@ public class PohligHellman {
 
     // Constructors
 
-    // If no message is provided, generates a random message between 1 and 50
+    // If no message is provided, generates a random message between 1 and 1000
     // assumes safe prime
     public PohligHellman() {
         SecureRandom rand = new SecureRandom();
@@ -54,16 +54,16 @@ public class PohligHellman {
         prime = generateSafePrime();
     }
 
-    // If no message is provided, generates a random message between 1 and 50
+    // If no message is provided, generates a random message between 1 and 1000
     // decides safe prime based on input
     public PohligHellman(boolean isSafe) {
         SecureRandom rand = new SecureRandom();
-        message = BigInteger.valueOf(rand.nextInt(1, 50));
+        message = BigInteger.valueOf(rand.nextInt(1, 1000));
         if(isSafe == true){
             prime = generateSafePrime();
         }
         else{
-            prime = generatePrime();
+            prime = generatePrime(10);
         }
     }
 
@@ -89,7 +89,7 @@ public class PohligHellman {
             prime = generateSafePrime();
         }
         else{
-            prime = generatePrime();
+            prime = generatePrime(10);
         }
     }
 
@@ -97,7 +97,7 @@ public class PohligHellman {
 
     // mutators but not mutators so change this
 
-    // Generates a big number (308 digits long) that is probably prime
+    // Generates a 310-digit number that is probably prime
     public static BigInteger generatePrime() {
         BigInteger prime = generateBigPrimeInt(308);
         return prime;
@@ -109,9 +109,9 @@ public class PohligHellman {
         return prime;
     }
 
-    // Generates a big number (308 digits long) that is probably a safe prime (2n+1)=p where n is prime
+    // Generates a safe probable prime with 156 or 157 digits: p = 2n + 1
     public static BigInteger generateSafePrime() {
-        BigInteger prime = generateBigPrimeInt(154);
+        BigInteger prime = generateBigSafePrimeInt(308);
         return prime;
     }
 
@@ -120,10 +120,10 @@ public class PohligHellman {
         // Encryption key must equal n such that gcd(encryptionKey, prime-1) = 1
 
         BigInteger enKey;
-        BigInteger candidate = generateBigOddInteger(100);
+        BigInteger candidate = generateBigOddInt(100);
 
         while (!isRelativelyPrime(prime.subtract(BigInteger.ONE), candidate)) { // generates a candidate until is is
-            candidate = generateBigOddInteger(100);                  // coprime with the prime-1
+            candidate = generateBigOddInt(100);                  // coprime with the prime-1
         }
 
         enKey = candidate; // since loop is escaped, candidate is valid and returned as the enKey
@@ -132,26 +132,25 @@ public class PohligHellman {
 
     // Generates the Dectryption Key
     public BigInteger generateDeKey(BigInteger enKey) {
-        // deKey = n st e * d = 1 % prime
+        // deKey = n st e * d = 1 % prime - 1
 
         BigInteger deKey;
-        deKey = modulusInverse(enKey, prime.subtract(BigInteger.ONE));
+        deKey = modularInverse(enKey, prime.subtract(BigInteger.ONE));
         return deKey;
     }
 
     // Encrypts the message by raising it to the power of the enKey mod p
     public BigInteger encrypt(BigInteger message, BigInteger enKey) {
-        return modulusPower(message, enKey, prime);
+        return modularPower(message, enKey, prime);
     }
 
     // Decrypts the encrypted message by raising it to the power of the deKey mod p
     public BigInteger decrypt(BigInteger cipherText, BigInteger deKey) {
-        return modulusPower(cipherText, deKey, prime);
+        return modularPower(cipherText, deKey, prime);
     }
 
-    /* Generates a random BigInteger of length bigIntLength
-    digits that is odd and could be prime */
-    public static BigInteger generateBigOddInteger(int bigIntLength) {
+    /* Generates an odd BigInteger with bigIntLength + 2 digits. */
+    public static BigInteger generateBigOddInt(int bigIntLength) {
         SecureRandom rand = new SecureRandom();
         BigInteger bigNum = BigInteger.valueOf(rand.nextInt(1, 9));
         for (int i = 0; i < bigIntLength; i++) {
@@ -170,7 +169,7 @@ public class PohligHellman {
         boolean testResult;
 
         while (probPrime != true) {
-            candidate = generateBigOddInteger(bigIntLength);
+            candidate = generateBigOddInt(bigIntLength);
             PrimalityTest pt = new PrimalityTest(candidate);
             testResult = pt.test(10);
             if (testResult == true) {
@@ -194,7 +193,7 @@ public class PohligHellman {
             probSafePrime = false;
             testResult = false;
             safeTestResult = false;
-            candidate = generateBigOddInteger(bigIntLength);
+            candidate = generateBigOddInt(bigIntLength);
             PrimalityTest pt = new PrimalityTest(candidate);
             testResult = pt.test(10);
             if (testResult == true) {
@@ -208,22 +207,6 @@ public class PohligHellman {
             }
         }
         return bigSafePrime;
-    }
-
-    public boolean isRelativelyPrime(BigInteger x, BigInteger y) {
-        // We want to make this a safe prime probably
-        BigInteger a;
-        BigInteger b;
-        if (x.compareTo(y) > 0) {
-            a = x;
-            b = y;
-        } else if (x.equals(y)) {
-            return false;
-        } else {
-            a = y;
-            b = x;
-        }
-        return grcd(a, b).equals(BigInteger.ONE);
     }
 
     // Observers
@@ -244,7 +227,23 @@ public class PohligHellman {
 
     // Util
 
-    private BigInteger modulusInverse(BigInteger value, BigInteger modulus){
+    public boolean isRelativelyPrime(BigInteger x, BigInteger y) {
+        // We want to make this a safe prime probably
+        BigInteger a;
+        BigInteger b;
+        if (x.compareTo(y) > 0) {
+            a = x;
+            b = y;
+        } else if (x.equals(y)) {
+            return false;
+        } else {
+            a = y;
+            b = x;
+        }
+        return gcd(a, b).equals(BigInteger.ONE);
+    }
+
+    private BigInteger modularInverse(BigInteger value, BigInteger modulus){
         BigInteger prevRem = modulus;
         BigInteger rem = value;
         BigInteger prevCoeff = BigInteger.ZERO;
@@ -272,7 +271,7 @@ public class PohligHellman {
         return prevCoeff.mod(modulus);
     }
 
-    private BigInteger modulusPower(BigInteger base, BigInteger exponent, BigInteger modulus){
+    private BigInteger modularPower(BigInteger base, BigInteger exponent, BigInteger modulus){
 
         BigInteger result = BigInteger.ONE;
         base = base.mod(modulus);
@@ -288,9 +287,9 @@ public class PohligHellman {
         return result;
     }
 
-    private BigInteger grcd(BigInteger a, BigInteger b) {
+    private BigInteger gcd(BigInteger a, BigInteger b) {
         return !b.equals(BigInteger.ZERO)
-            ? this.grcd(b, a.mod(b))
+            ? this.gcd(b, a.mod(b))
             : a;
     }
 }
