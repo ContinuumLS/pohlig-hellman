@@ -3,6 +3,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class DiscreteLogAttack {
+    /* Basic Steps:
+     * 1. Given g^x = h (mod p)
+     * 2. Calculate n = order(g)
+     * 3. Factor R = prime factorization of n
+     * 4. For each prime factor r in R:
+     *   a. Calculate g^(n/(r^e)) and h^(n/(r^e))
+     *   b. Solve (g^(n/(r^e)))^x = h^(n/(r^e))
+     *   c. Solution is x (mod r^e)
+     * 5. Solve for all x using CRT
+     */
     private BigInteger m;
     private BigInteger C;
     private BigInteger p;
