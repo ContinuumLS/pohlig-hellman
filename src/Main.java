@@ -3,8 +3,8 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        String welcomeString = "Possible run types:\n" + 
-        "\nRun w/ specified message: 1" + 
+        String welcomeString = "Possible run types:\n" +
+        "\nRun w/ specified message: 1" +
         "\nRun w/o specified message (random integer message will be generated): 2" +
         "\nRun w/ specified message & discrete log attack: 3" +
         "\nCancel run: 4" +
@@ -13,9 +13,9 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         System.out.print(welcomeString);
-        
+
         // Reads as string
-         
+
         boolean isRun = false;
         while(!isRun){
             String input = scanner.nextLine();
@@ -38,19 +38,17 @@ public class Main {
             else{
                 System.out.println("Please enter a valid command");
             }
-            
         }
 
         scanner.close();
     }
 
     public static void run(Scanner scanner) {
-
         System.out.print("Enter a message: ");
-        
+
         // Reads as string
-        String input = scanner.nextLine(); 
-        
+        String input = scanner.nextLine();
+
         int number = 0;
         boolean isInteger = false;
 
@@ -68,48 +66,46 @@ public class Main {
         }
 
         BigInteger message = ph.getMessage();
-        System.out.println("Your initial message is " + message);
-        System.out.println("Your prime number is " + ph.getPrime());
+        printInitMsg(message);
+        printMod(ph.getPrime());
 
         BigInteger enKey = ph.generateEnKey();
         BigInteger deKey = ph.generateDeKey(enKey);
 
         BigInteger ciphText = ph.encrypt(message, enKey);
-        System.out.println("Cipher text is " + ciphText);
+        printCipherText(ciphText);
 
         BigInteger decMessage = ph.decrypt(ciphText, deKey);
-
-        System.out.println("Decrypted message as # is " + decMessage + "!");
+        printDecryptedBI(decMessage);
 
         String decStringMessage = ph.decToString(decMessage);
-        System.out.println("Decrypted message as String is " + decStringMessage + "!");
+        printDecryptedString(decStringMessage);
     }
 
     public static void runNoMessage() {
         PohligHellman ph = new PohligHellman();
 
         BigInteger message = ph.getMessage();
-        System.out.println("Your initial message is " + message);
-        System.out.println("Your prime number is " + ph.getPrime());
+        printInitMsg(message);
+        printMod(ph.getPrime());
 
         BigInteger enKey = ph.generateEnKey();
         BigInteger deKey = ph.generateDeKey(enKey);
 
         BigInteger ciphText = ph.encrypt(message, enKey);
-        System.out.println("Cipher text is " + ciphText);
+        printCipherText(ciphText);
 
         BigInteger decMessage = ph.decrypt(ciphText, deKey);
 
-        System.out.println("Decrypted message as # is " + decMessage + "!");
+        printDecryptedBI(decMessage);
     }
 
     public static void runAttack(Scanner scanner){
-
         System.out.print("Enter a message: ");
-        
+
         // Reads as string
-        String input = scanner.nextLine(); 
-        
+        String input = scanner.nextLine();
+
         int number = 0;
         boolean isInteger = false;
 
@@ -128,24 +124,42 @@ public class Main {
         DiscreteLogAttack dla = new DiscreteLogAttack();
 
         BigInteger message = ph.getMessage();
-        System.out.println("Your initial message is " + message);
+        printInitMsg(message);
         BigInteger prime = ph.getPrime();
-        System.out.println("Your prime number is " + prime);
+        printMod(prime);
 
         BigInteger enKey = ph.generateEnKey();
         BigInteger deKey = ph.generateDeKey(enKey);
 
         BigInteger ciphText = ph.encrypt(message, enKey);
-        System.out.println("Cipher text is " + ciphText);
+        printCipherText(ciphText);
 
         //dla.attack(ciphText, message, prime);
 
         BigInteger decMessage = ph.decrypt(ciphText, deKey);
-
-        System.out.println("Decrypted message as # is " + decMessage + "!");
+        printDecryptedBI(decMessage);
 
         String decStringMessage = ph.decToString(decMessage);
-        System.out.println("Decrypted message as String is " + decStringMessage + "!");
+        printDecryptedString(decStringMessage);
     }
-    
+
+    private static void printInitMsg(BigInteger message) {
+        System.out.println("\nYour initial message is " + message);
+    }
+
+    private static void printMod(BigInteger prime) {
+        System.out.println("Your prime number is " + prime);
+    }
+
+    private static void printCipherText(BigInteger ciphText) {
+        System.out.println("Cipher text is " + ciphText);
+    }
+
+    private static void printDecryptedBI(BigInteger decMessage) {
+        System.out.println("\nDecrypted message as # is " + decMessage);
+    }
+
+    private static void printDecryptedString(String decStringMessage) {
+        System.out.println("Decrypted message as String is " + decStringMessage);
+    }
 }
