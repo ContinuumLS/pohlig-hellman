@@ -45,8 +45,8 @@ public class PohligHellman {
         prime = generateSafePrime();
     }
 
-    /*  Creates message if messsage is provided as string, 
-    converting to ascii, then big integer for handling 
+    /*  Creates message if messsage is provided as string,
+    converting to ascii, then big integer for handling
     ** assumes safe prime                               */
     public PohligHellman(String m){
         byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);
@@ -79,8 +79,8 @@ public class PohligHellman {
         }
     }
 
-    /*  Creates message if messsage is provided as string, 
-    converting to ascii, then big integer for handling 
+    /*  Creates message if messsage is provided as string,
+    converting to ascii, then big integer for handling
     ** decides safe prime based on input                */
     public PohligHellman(String m, boolean isSafe){
         byte[] ascii = m.getBytes(StandardCharsets.US_ASCII);

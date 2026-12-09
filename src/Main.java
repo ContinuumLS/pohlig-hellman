@@ -121,7 +121,6 @@ public class Main {
         } else {
             ph = new PohligHellman(input, false);
         }
-        DiscreteLogAttack dla = new DiscreteLogAttack();
 
         BigInteger message = ph.getMessage();
         printInitMsg(message);
@@ -134,7 +133,18 @@ public class Main {
         BigInteger ciphText = ph.encrypt(message, enKey);
         printCipherText(ciphText);
 
-        //dla.attack(ciphText, message, prime);
+        try {
+            DiscreteLogAttack eve = new DiscreteLogAttack(message, ciphText, prime);
+            System.out.println("\nEve is intercepting...");
+            BigInteger retrieved = eve.attack();
+            System.out.println("Eve stole " + retrieved);
+            BigInteger eveKey = retrieved.modInverse(eve.getOrder());
+            BigInteger decrypted = ph.decrypt(ciphText, eveKey);
+            System.out.println("Eve decrypts " + decrypted);
+            System.out.println("Eve finds " + ph.decToString(decrypted));
+        } catch (ArithmeticException e) {
+            System.out.println("The attack failed!");
+        }
 
         BigInteger decMessage = ph.decrypt(ciphText, deKey);
         printDecryptedBI(decMessage);
