@@ -141,9 +141,9 @@ public class DiscreteLogAttack {
         return x.mod(m);
     }
 
-    private BigInteger grcd(BigInteger a, BigInteger b) {
+    private BigInteger gcd(BigInteger a, BigInteger b) {
         return !b.equals(BigInteger.ZERO)
-            ? this.grcd(b, a.mod(b))
+            ? this.gcd(b, a.mod(b))
             : a;
     }
 
@@ -160,7 +160,7 @@ public class DiscreteLogAttack {
             a = y;
             b = x;
         }
-        return grcd(a, b).equals(BigInteger.ONE);
+        return gcd(a, b).equals(BigInteger.ONE);
     }
 
 

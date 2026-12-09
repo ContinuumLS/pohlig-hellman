@@ -111,7 +111,7 @@ public class PohligHellman {
 
     // Generates a safe probable prime with 156 or 157 digits: p = 2n + 1
     public static BigInteger generateSafePrime() {
-        BigInteger prime = generateBigSafePrimeInt(308);
+        BigInteger prime = generateBigSafePrimeInt(154);
         return prime;
     }
 

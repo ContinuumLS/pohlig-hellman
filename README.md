@@ -22,7 +22,7 @@ generatePrime() generates a 310-digit probable prime that is not necessarily saf
 
 generatePrime(length) generates a probable prime with `length + 2` digits. It is included for demonstrations; the discrete-log attack is more understandable and more likely to succeed with a smaller prime.
 
-generateSafePrime() generates a safe probable prime with 156 or 157 digits, where p = 2n + 1 and n is also probably prime. This method is used by the standard constructors. The reasons for using a safe prime are explained in the design philosophy section above.
+generateSafePrime() generates a safe probable prime with 156 or 157 digits, where p = 2n + 1 and n is also probably prime. This method is used by the standard constructors. The reasons for using a safe prime are explained in the design philosophy section above. Standard 308 primes are possible but slow to generate.
 
 ### Key Generation
 
@@ -84,19 +84,52 @@ Computes the greatest common divisor of two BigInteger values using the Euclidea
 
 #### PrimalityTest (Constructor)
 
-Signature:
+Signature: public PrimalityTest(BigInteger n)
+Creates a primality tester for `n` and stores `n - 1` for the calculations.
 
 #### test
 
-Signature:
+Signature: public boolean test(int k) // public boolean test()
+`test()` runs four Miller-Rabin rounds by calling `test(4)`. `test(k)`  runs `k` > 3 rounds and returns `true` if `n` is probably prime or `false` if a round identifies it as composite. `k` should be positive.
 
 #### millerRabin
 
-Signature:
+Signature: private boolean millerRabin(BigInteger d)
+Performs one Miller-Rabin round using the odd part `d` of `n - 1`. Returns `false` if the round identifies `n` as composite and `true` if the round passes.
 
 ## Using the Program
 
 ### DiscreteLogAttack
+
+#### getOrder
+
+Signature: public BigInteger getOrder()
+Returns the multiplicative order computed by the constructor.
+
+#### attack
+
+Signature: public BigInteger attack()
+Finds an exponent `x` such that `m^x ≡ c (mod p)` using the Pohlig-Hellman algorithm, baby-step giant-step, and the Chinese remainder theorem. Returns the exponent modulo the order of `m`; throws `ArithmeticException` if the ciphertext is not a power of the message or the attack cannot verify a solution.
+
+#### babyStepGiantStep
+
+Signature: private BigInteger babyStepGiantStep(BigInteger Y, BigInteger c, BigInteger q, BigInteger p)
+Finds a discrete logarithm `d` satisfying `Y^d ≡ c (mod p)` for the subgroup order `q`, using baby-step giant-step. Throws `ArithmeticException` if it finds no solution.
+
+#### crt
+
+Signature: private BigInteger crt(ArrayList<BigInteger[]> residues)
+Combines exponent residues and their pairwise-coprime moduli with the Chinese remainder theorem.
+
+#### order
+
+Signature: private BigInteger order(BigInteger a, BigInteger p)
+Computes the multiplicative order of `a` modulo `p` by factoring `p - 1` and reducing the candidate order. Throws `ArithmeticException` if `a` is congruent to zero modulo `p`.
+
+#### factorize
+
+Signature: private BigInteger[][] factorize(BigInteger n)
+Returns the prime factorization of positive `n` as `[prime, exponent]` pairs. Uses trial division, so factoring large values can take a long time. Throws `ArithmeticException` if `n` is not positive.
 
 ### Run Methods
 
